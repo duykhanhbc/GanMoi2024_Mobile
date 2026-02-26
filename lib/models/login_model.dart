@@ -1,13 +1,13 @@
 class LoginModel {
   bool? error;
-  Data? data;
+  DataLogin? data;
   String? message;
 
   LoginModel({this.error, this.data, this.message});
 
   LoginModel.fromJson(Map<String, dynamic> json) {
     error = json['error'];
-    data = json['data'] != null ? Data.fromJson(json['data']) : null;
+    data = json['data'] != null ? DataLogin.fromJson(json['data']) : null;
     message = json['message'];
   }
 
@@ -22,7 +22,7 @@ class LoginModel {
   }
 }
 
-class Data {
+class DataLogin {
   String? username;
   String? roleName;
   String? departmentName;
@@ -36,21 +36,21 @@ class Data {
   String? refreshToken;
   String? accessToken;
 
-  Data(
+  DataLogin(
       {this.username,
-        this.roleName,
-        this.departmentName,
-        this.ipLogin,
-        this.attributeStatus,
-        this.pageViews,
-        this.pagePaths,
-        this.staffCode,
-        this.fullName,
-        this.userUuid,
-        this.refreshToken,
-        this.accessToken});
+      this.roleName,
+      this.departmentName,
+      this.ipLogin,
+      this.attributeStatus,
+      this.pageViews,
+      this.pagePaths,
+      this.staffCode,
+      this.fullName,
+      this.userUuid,
+      this.refreshToken,
+      this.accessToken});
 
-  Data.fromJson(Map<String, dynamic> json) {
+  DataLogin.fromJson(Map<String, dynamic> json) {
     username = json['username'];
     roleName = json['role_name'];
     departmentName = json['department_name'];
