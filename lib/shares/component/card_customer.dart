@@ -56,9 +56,9 @@ class _MyWidgetState extends State<CarCustomer> {
                   value:
                       '${widget.constract!.customerStreet}'),
               RowText(
-                  title: "Phường/Quận",
+                  title: "Phường",
                   value:
-                      '${widget.constract!.customerTown}, ${widget.constract!.customerDistrict}'),
+                      '${widget.constract!.customerTown}'),
               RowText(
                   title: "Điện thoại",
                   value: widget.constract!.customerPhone ?? ""),

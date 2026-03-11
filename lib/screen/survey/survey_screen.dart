@@ -48,6 +48,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
   void initState() {
     // TODO: implement initState
     super.initState();
+    surveyCtl.fetchDMAList(surveyCtl.loginCtl.dataLogin.value.fullName ?? "");
   }
 
   @override
@@ -58,7 +59,7 @@ class _SurveyScreenState extends State<SurveyScreen> {
             onPressed: () {
               Navigator.pop(context);
             },
-            color: Colors.white),
+            color: Colors.black),
         title:  Text("Khảo sát"),
       ),
       body: SafeArea(
@@ -141,14 +142,24 @@ class _SurveyScreenState extends State<SurveyScreen> {
                       surveyCtl.setPipeSizeValue(value);
                     },
                   ),
-                  RowTextField(
-                    title: "DMA",
-                    inputType: TextInputType.text,
-                    value: surveyCtl.dma_code,
-                    onChanged: (value) {
-                      surveyCtl.setDmaCode(value);
-                    },
-                  ),
+                  Obx(() {
+                    if (surveyCtl.isLoadingDMA.value) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
+
+                    List<String> dmaValues = surveyCtl.listDMA.value.isNotEmpty
+                        ? surveyCtl.listDMA.value.map((e) => e.areaCode ?? "").toList()
+                        : [""];
+
+                    return RowSpiner(
+                      title: "DMA",
+                      values: dmaValues,
+                      value: surveyCtl.dma_code.isEmpty ? dmaValues.first : surveyCtl.dma_code,
+                      onChanged: (value) {
+                        surveyCtl.setDmaCode(value);
+                      },
+                    );
+                  }),
 
                   RowSpinerModel(
                     title: "Vị trí",

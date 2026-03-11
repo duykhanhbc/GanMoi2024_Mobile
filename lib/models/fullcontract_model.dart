@@ -106,6 +106,7 @@ class FullContractData {
   String? nghiemthuDaoDuong;
   String? nghiemthuTaiLap;
   String? nghiemthuLapDat;
+  String? nghiemthuCatMatDuong;
   String? createdAt;
   String? updatedAt;
   List<AttractedFiles>? attractedFiles;
@@ -206,6 +207,7 @@ class FullContractData {
         this.nghiemthuDaoDuong,
         this.nghiemthuTaiLap,
         this.nghiemthuLapDat,
+        this.nghiemthuCatMatDuong,
         this.createdAt,
         this.updatedAt,
         this.attractedFiles,
@@ -315,6 +317,7 @@ class FullContractData {
     nghiemthuDaoDuong = json['nghiemthu_dao_duong'];
     nghiemthuTaiLap = json['nghiemthu_tai_lap'];
     nghiemthuLapDat = json['nghiemthu_lap_dat'];
+    nghiemthuCatMatDuong = json['nghiemthu_cat_mat_duong'];
     createdAt = json['createdAt'];
     updatedAt = json['updatedAt'];
     if (json['attracted_files'] != null) {
@@ -502,6 +505,7 @@ class FullContractData {
     data['nghiemthu_dao_duong'] = this.nghiemthuDaoDuong;
     data['nghiemthu_tai_lap'] = this.nghiemthuTaiLap;
     data['nghiemthu_lap_dat'] = this.nghiemthuLapDat;
+    data['nghiemthu_cat_mat_duong'] = this.nghiemthuCatMatDuong;
     data['createdAt'] = this.createdAt;
     data['updatedAt'] = this.updatedAt;
     if (this.attractedFiles != null) {
@@ -734,6 +738,7 @@ class ExecutiveFiles {
   String? executiveDocumentUrl;
   String? executiveDocumentName;
   String? executiveDocumentType;
+  String? constructionPhase;
   String? createdAt;
   String? updatedAt;
 
@@ -743,6 +748,7 @@ class ExecutiveFiles {
         this.executiveDocumentUrl,
         this.executiveDocumentName,
         this.executiveDocumentType,
+        this.constructionPhase,
         this.createdAt,
         this.updatedAt});
 
@@ -752,6 +758,7 @@ class ExecutiveFiles {
     executiveDocumentUrl = json['executive_document_url'];
     executiveDocumentName = json['executive_document_name'];
     executiveDocumentType = json['executive_document_type'];
+    constructionPhase = json['construction_phase'];
     createdAt = json['createdAt'];
     updatedAt = json['updatedAt'];
   }
@@ -763,6 +770,7 @@ class ExecutiveFiles {
     data['executive_document_url'] = this.executiveDocumentUrl;
     data['executive_document_name'] = this.executiveDocumentName;
     data['executive_document_type'] = this.executiveDocumentType;
+    data['construction_phase'] = this.constructionPhase;
     data['createdAt'] = this.createdAt;
     data['updatedAt'] = this.updatedAt;
     return data;

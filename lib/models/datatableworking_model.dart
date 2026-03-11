@@ -73,9 +73,10 @@ class ReportWorkingModel {
   List<DataTableWorking> ?nghiemthuDaoDuong;
   List<DataTableWorking> ?nghiemthuTaiLap;
   List<MaterialWorkingModel> ?nghiemthuLapDat;
+  List<DataTableWorking>? nghiemthuCatMatDuong;
 
   ReportWorkingModel(
-      {this.nghiemthuDaoDuong, this.nghiemthuTaiLap, this.nghiemthuLapDat});
+      {this.nghiemthuDaoDuong, this.nghiemthuTaiLap, this.nghiemthuLapDat, this.nghiemthuCatMatDuong,});
 
   ReportWorkingModel.fromJson(Map<String, dynamic> json) {
     if (json['nghiemthu_dao_duong'] != null) {
@@ -96,6 +97,12 @@ class ReportWorkingModel {
         nghiemthuLapDat?.add(new MaterialWorkingModel.fromJson(v));
       });
     }
+    if (json['nghiemthu_cat_mat_duong'] != null) {
+      nghiemthuCatMatDuong = [];
+      json['nghiemthu_cat_mat_duong'].forEach((v) {
+        nghiemthuCatMatDuong?.add(DataTableWorking.fromJson(v));
+      });
+    }
   }
 
   Map<String, dynamic> toJson() {
@@ -111,6 +118,10 @@ class ReportWorkingModel {
     if (this.nghiemthuLapDat != null) {
       data['nghiemthu_lap_dat'] =
           this.nghiemthuLapDat?.map((v) => v.toJson()).toList();
+    }
+    if (this.nghiemthuCatMatDuong != null) {
+      data['nghiemthu_cat_mat_duong'] =
+          this.nghiemthuCatMatDuong?.map((v) => v.toJson()).toList();
     }
     return data;
   }

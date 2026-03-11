@@ -41,7 +41,7 @@ class _ContractWorkingScreenState extends State<ContractWorkingScreen> {
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                color: Colors.white),
+                color: Colors.black),
             // Here we take the value from the OrganizationOfConstructionScreen object that was created by
             // the App.build method, and use it to set our appbar title.
             title: Text(widget.title)),

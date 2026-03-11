@@ -20,4 +20,5 @@ class ApiRoute{
   final String acceptSuppervisor="contracts/giam-sat-thi-cong/";
   final String acceptWorking="contracts/to-chuc-thi-cong/";
   final String sendFileGis="contracts/gis-attracted-document/";
+  final String getListDMAByUser= "dma-by-user";
 }

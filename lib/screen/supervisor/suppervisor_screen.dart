@@ -54,7 +54,7 @@ class _SuppervisorScreenState extends State<SuppervisorScreen> {
             onPressed: () {
               Navigator.pop(context);
             },
-            color: Colors.white),
+            color: Colors.black),
         title: const Text("Giám sát thi công"),
       ),
       body: SafeArea(

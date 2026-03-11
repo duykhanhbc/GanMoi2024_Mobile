@@ -36,7 +36,7 @@ class _ContractsSurveyScreenState extends State<ContractsSurveyScreen> {
               onPressed: () {
                 Navigator.pop(context);
               },
-              color: Colors.white),
+              color: Colors.black),
           title: Text(widget.title)),
       body: SafeArea(
           child: Obx(

@@ -63,6 +63,12 @@ class MyApp extends StatelessWidget {
 
       theme: ThemeData(
         primarySwatch: Colors.blue,
+        appBarTheme: const AppBarTheme(
+          iconTheme: IconThemeData(
+            color: Colors.black, // nút back thành đen
+          ),
+          foregroundColor: Colors.black,
+        ),
       ),
       home: const SplashScreen(),
     );

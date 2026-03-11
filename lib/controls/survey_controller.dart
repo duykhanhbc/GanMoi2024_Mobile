@@ -23,6 +23,8 @@ import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:dichvucapnuoc/models/dma_model.dart';
+import 'package:dichvucapnuoc/services/survey_service.dart';
 
 class SurveyController extends GetxController {
   RxBool isLoading = false.obs;
@@ -56,6 +58,15 @@ class SurveyController extends GetxController {
   String page_survey_note = "";
   bool no_need_permission = false;
   RxString book_code = "".obs;
+
+  var listDMA = <DmaModel>[].obs;
+  var isLoadingDMA = false.obs;
+
+  Future<void> fetchDMAList(String fullName) async {
+    isLoadingDMA.value = true;
+    listDMA.value = await SurveyService.getListDMAByUser(fullName);
+    isLoadingDMA.value = false;
+  }
 
   double latitude = 0.0;
   double longitude = 0.0;

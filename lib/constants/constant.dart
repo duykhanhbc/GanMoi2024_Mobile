@@ -6,7 +6,7 @@ import 'package:dichvucapnuoc/models/materialsurvey_model.dart';
 import 'package:dichvucapnuoc/models/peachbucket_model.dart';
 
 class Constant {
-  static const String versionApp = "Phiên bản: 1.0.8";
+  static const String versionApp = "Phiên bản: 1.1.1";
   static const int loginScreen = 0;
   static const int surveyScreen = 1;
   static const int workingScreen = 2;

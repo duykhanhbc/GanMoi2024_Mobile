@@ -25,6 +25,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:dichvucapnuoc/services/api_service.dart';
 
 class WorkingController extends GetxController {
   MaterialContrller materialCtl = Get.find();
@@ -42,7 +43,10 @@ class WorkingController extends GetxController {
   RxBool contract_trouble_reason_other = false.obs;
   String contract_trouble_reason = "";
 
-  RxList<XFile> listFilePictreAdd = <XFile>[].obs;
+  RxList<PhotoItem> listFileBeforeConstruction = <PhotoItem>[].obs;
+  RxList<PhotoItem> listFileDuringConstruction = <PhotoItem>[].obs;
+  RxList<PhotoItem> listFileAfterConstruction = <PhotoItem>[].obs;
+  RxList<String> deletedFilesList = <String>[].obs;
 
   RxBool isLoading = false.obs;
 
@@ -77,8 +81,10 @@ class WorkingController extends GetxController {
         contractSelect.value = value.data!;
         getWorkpageContract(contract!.contractUuid!);
         getDataPeachBucket();
+        getExistingPhotos();
         getDataMaterial(value.data!.materialInformation!=null?value.data!.materialInformation!:"");
         getDataTableCutRoad();
+        getDataTableCatMatDuong();
         getDataTableDigging();
         getDataTableReEstablish();
         dataWorking.value.locationClock = value.data!.locationClock??"";
@@ -98,6 +104,25 @@ class WorkingController extends GetxController {
     });
   }
 
+  getExistingPhotos() {
+    listFileBeforeConstruction.value = [];
+    listFileDuringConstruction.value = [];
+    listFileAfterConstruction.value = [];
+
+    contractSelect.value.executiveFiles?.forEach((item) {
+      if (item.executiveDocumentUrl == null) return;
+      String url = ApiService.baseUrlImage + item.executiveDocumentUrl!;
+      PhotoItem photo = PhotoItem(oldUrl: url, oldUuid: item.executiveDocumentUuid);
+      if (item.constructionPhase == "before") {
+        listFileBeforeConstruction.add(photo);
+      } else if (item.constructionPhase == "after") {
+        listFileAfterConstruction.add(photo);
+      } else {
+        listFileDuringConstruction.add(photo);
+      }
+    });
+  }
+
   getWorkpageContract(String id) {
     WorkpageService.getContractWorkpage(id).then((value) {
       if (!value.error! && value.data != null) {
@@ -110,24 +135,41 @@ class WorkingController extends GetxController {
     });
   }
 
-  SetFilePicture(XFile file) {
-    isLoading.value = true;
-    listFilePictreAdd.value.add(file);
-    isLoading.value = false;
-  }
+  setFileBeforeConstruction(XFile file) =>
+      listFileBeforeConstruction.add(PhotoItem(newFile: file));
+  setFileDuringConstruction(XFile file) =>
+      listFileDuringConstruction.add(PhotoItem(newFile: file));
+  setFileAfterConstruction(XFile file) =>
+      listFileAfterConstruction.add(PhotoItem(newFile: file));
 
-  DeleteFileReplace(XFile file) async {
-    isLoading.value = true;
-    listFilePictreAdd.value.remove(file);
-    isLoading.value = false;
+  deleteFileBeforeConstruction(PhotoItem item) {
+    if (!item.isNew && item.oldUuid != null) {
+      deletedFilesList.add(item.oldUuid!);
+    }
+    listFileBeforeConstruction.remove(item);
   }
-
+  deleteFileDuringConstruction(PhotoItem item) {
+    if (!item.isNew && item.oldUuid != null) {
+      deletedFilesList.add(item.oldUuid!);
+    }
+    listFileDuringConstruction.remove(item);
+  }
+  deleteFileAfterConstruction(PhotoItem item) {
+    if (!item.isNew && item.oldUuid != null) {
+      deletedFilesList.add(item.oldUuid!);
+    }
+    listFileAfterConstruction.remove(item);
+  }
 
   onGoBack(dynamic value) async {
     listTextureInit.value =[];
     listMaterialSurey.value =[];
     contractSelect.value = FullContractData();
-    listFilePictreAdd.value =[];
+    listFileBeforeConstruction.value = [];
+    listFileDuringConstruction.value = [];
+    listFileAfterConstruction.value = [];
+    deletedFilesList.value = [];
+
     dataWorking.value = WorkingModel();
     dataWorkPage.value = DataWorkPage();
     getAllContractWorking();
@@ -141,6 +183,21 @@ class WorkingController extends GetxController {
       if (contract_is_trouble.value == true) {
         acceptWorking(context);
       } else {
+        if (listFileBeforeConstruction.isEmpty) {
+          showAlertDialog(context, "Vui lòng chụp ảnh trước thi công");
+          isLoading.value = false;
+          return;
+        }
+        if (listFileDuringConstruction.isEmpty) {
+          showAlertDialog(context, "Vui lòng chụp ảnh trong thi công");
+          isLoading.value = false;
+          return;
+        }
+        if (listFileAfterConstruction.isEmpty) {
+          showAlertDialog(context, "Vui lòng chụp ảnh sau thi công");
+          isLoading.value = false;
+          return;
+        }
         WorkpageService.acceptContractWorkpage(
             dataWorkPage.value, contractSelect.value.contractUuid!)
             .then((value) {
@@ -159,6 +216,7 @@ class WorkingController extends GetxController {
                 listDigToRoad.value,
                 listReEstablish.value,
                 listMaterialWorking,
+                dataTableCatMatDuong.value,
                 contractSelect.value.contractUuid!)
                 .then((value) {
               if (!value.error!) {
@@ -173,10 +231,11 @@ class WorkingController extends GetxController {
   }
 
   acceptWorking(BuildContext context) {
-    List<File> listFile = [];
-    listFilePictreAdd.value.forEach((item) {
-      listFile.add(File(item.path));
-    });
+    List<PhaseFile> listFile = [
+      ...listFileBeforeConstruction.where((p) => p.isNew).map((p) => PhaseFile(file: File(p.newFile!.path), phase: "before")),
+      ...listFileDuringConstruction.where((p) => p.isNew).map((p) => PhaseFile(file: File(p.newFile!.path), phase: "during")),
+      ...listFileAfterConstruction.where((p) => p.isNew).map((p) => PhaseFile(file: File(p.newFile!.path), phase: "after")),
+    ];
     if(contract_is_trouble.value ==true){
       dataWorking.value.contractTroubleReason = contract_trouble_reason;
     }
@@ -187,10 +246,10 @@ class WorkingController extends GetxController {
     dataWorking.value.trackingNumber = 9;
     dataWorking.value.updateConstructionInfo = true;
     WorkingService.acceptWorking(
-            dataWorking.value, listFile, contractSelect.value.contractUuid!)
+        dataWorking.value, listFile, contractSelect.value.contractUuid!,  deletedFiles: deletedFilesList.value)
         .then((value) {
       if (!value.error!) {
-       // showAlertDialog(context, "Lưu dữ liệu bảng nghiệm thu thành công");
+        // showAlertDialog(context, "Lưu dữ liệu bảng nghiệm thu thành công");
         Navigator.pop(context);
       }
     });
@@ -218,8 +277,8 @@ class WorkingController extends GetxController {
               textTure: i > listJsonTexture.length
                   ? ""
                   : listJsonTexture[i] is String
-                      ? listJsonTexture[i]
-                      : ""));
+                  ? listJsonTexture[i]
+                  : ""));
         }
         DauNoi? daunoi = jsonData['dau_noi'] != null
             ? DauNoi?.fromJson(jsonData['dau_noi'])
@@ -233,8 +292,8 @@ class WorkingController extends GetxController {
               textTure: i > listJsonTexture.length
                   ? ""
                   : listJsonTexture[i] is String
-                      ? listJsonTexture[i]
-                      : ""));
+                  ? listJsonTexture[i]
+                  : ""));
         }
         LapDat? lapdat = jsonData['lap_dat'] != null
             ? LapDat?.fromJson(jsonData['lap_dat'])
@@ -250,8 +309,8 @@ class WorkingController extends GetxController {
               textTure: i > listJsonTexture.length
                   ? ""
                   : listJsonTexture[i] is String
-                      ? listJsonTexture[i]
-                      : ""));
+                  ? listJsonTexture[i]
+                  : ""));
         }
         OngNhanh? ongnhanh = jsonData['ong_nhanh'] != null
             ? OngNhanh?.fromJson(jsonData['ong_nhanh'])
@@ -265,8 +324,8 @@ class WorkingController extends GetxController {
               textTure: i > listJsonTexture.length
                   ? ""
                   : listJsonTexture[i] is String
-                      ? listJsonTexture[i]
-                      : ""));
+                  ? listJsonTexture[i]
+                  : ""));
         }
         NhaDan? nhadan = jsonData['nha_dan'] != null
             ? NhaDan?.fromJson(jsonData['nha_dan'])
@@ -280,8 +339,8 @@ class WorkingController extends GetxController {
               textTure: i > listJsonTexture.length
                   ? ""
                   : listJsonTexture[i] is String
-                      ? listJsonTexture[i]
-                      : ""));
+                  ? listJsonTexture[i]
+                  : ""));
         }
       }
       listTextureInit.value = listData;
@@ -355,7 +414,7 @@ class WorkingController extends GetxController {
         for (int j = 0; j < materialCtl.materials.value.length; j++) {
           Map<String, dynamic> jsonData = listJsonMaterial[i];
           MaterialSurveyModel materialSurvey =
-              MaterialSurveyModel.fromJson(jsonData);
+          MaterialSurveyModel.fromJson(jsonData);
           if (materialSurvey.activeId ==
               materialCtl.materials.value[j].productId) {
             materialCtl.materials.value[j].productQuantity =
@@ -429,6 +488,7 @@ class WorkingController extends GetxController {
   }
 
   RxList<DataTableWorking> dataTableCutStreet = <DataTableWorking>[].obs;
+  RxList<DataTableWorking> dataTableCatMatDuong = <DataTableWorking>[].obs;
   RxDouble sumCutStreet = 0.0.obs;
 
   getDataTableCutRoad() {
@@ -503,6 +563,48 @@ class WorkingController extends GetxController {
     });
     sumCutStreet.value = sum;
   }
+  getDataTableCatMatDuong() {
+    if (contractSelect.value.nghiemthuCatMatDuong != null) {
+      final listJson = json.decode(contractSelect.value.nghiemthuCatMatDuong!);
+      dataTableCatMatDuong.value = listJson
+          .map<DataTableWorking>((e) => DataTableWorking.fromJson(e))
+          .toList();
+      return;
+    }
+
+    List<DataTableWorking> listData = [
+      DataTableWorking(id: 0, position: "Lắp đai", workName: "Bê tông nhựa", unit: "m", totalCount: "0"),
+      DataTableWorking(id: 1, position: "Lắp đai", workName: "Bê tông xi măng", unit: "m", totalCount: "0"),
+      DataTableWorking(id: 2, position: "Lắp đai", workName: "Lề bê tông xi măng", unit: "m", totalCount: "0"),
+      DataTableWorking(id: 3, position: "Ống nhánh", workName: "Bê tông nhựa", unit: "m", totalCount: "0"),
+      DataTableWorking(id: 4, position: "Ống nhánh", workName: "Bê tông xi măng", unit: "m", totalCount: "0"),
+      DataTableWorking(id: 5, position: "Ống nhánh", workName: "Lề bê tông xi măng", unit: "m", totalCount: "0"),
+    ];
+
+    listTextureInit.value.forEach((item) {
+      if (item.type == "lap_dat") {
+        double value = (item.dai! + item.rong!) * 2;
+        if (item.textTure == "Bê tông nhựa") {
+          listData[0].totalCount = (double.parse(listData[0].totalCount!) + value).toStringAsFixed(3);
+        } else if (item.textTure == "Bê tông xi măng") {
+          listData[1].totalCount = (double.parse(listData[1].totalCount!) + value).toStringAsFixed(3);
+        } else if (item.textTure == "Lề bê tông xi măng") {
+          listData[2].totalCount = (double.parse(listData[2].totalCount!) + value).toStringAsFixed(3);
+        }
+      } else if (item.type == "ong_nhanh") {
+        double value = item.dai! * 2;
+        if (item.textTure == "Bê tông nhựa") {
+          listData[3].totalCount = (double.parse(listData[3].totalCount!) + value).toStringAsFixed(3);
+        } else if (item.textTure == "Bê tông xi măng") {
+          listData[4].totalCount = (double.parse(listData[4].totalCount!) + value).toStringAsFixed(3);
+        } else if (item.textTure == "Lề bê tông xi măng") {
+          listData[5].totalCount = (double.parse(listData[5].totalCount!) + value).toStringAsFixed(3);
+        }
+      }
+    });
+
+    dataTableCatMatDuong.value = listData;
+  }
 
   RxList<DataTableWorking> dataTableDiggingUp = <DataTableWorking>[].obs;
   RxDouble sumDiggingUp = 0.0.obs;
@@ -525,10 +627,10 @@ class WorkingController extends GetxController {
       double _sumDig = 0.0;
       for (int i = 0; i < listDigToRoad.value.length; i++) {
         listDigToRoad.value[i].totalCount =
-            listDigToRoad.value[i].totalCount! == "NaN" ||
-                    listDigToRoad.value[i].totalCount! == "null"
-                ? "0"
-                : listDigToRoad.value[i].totalCount!;
+        listDigToRoad.value[i].totalCount! == "NaN" ||
+            listDigToRoad.value[i].totalCount! == "null"
+            ? "0"
+            : listDigToRoad.value[i].totalCount!;
         if (i < 5) {
           listDataDiggingUp.add(listDigToRoad.value[i]);
           _sumDiggingUp =
@@ -763,10 +865,10 @@ class WorkingController extends GetxController {
       double _sumDig = 0.0;
       for (int i = 0; i < listDigToRoad.value.length; i++) {
         listDigToRoad.value[i].totalCount =
-            listDigToRoad.value[i].totalCount! == "NaN" ||
-                    listDigToRoad.value[i].totalCount! == "null"
-                ? "0"
-                : listDigToRoad.value[i].totalCount!;
+        listDigToRoad.value[i].totalCount! == "NaN" ||
+            listDigToRoad.value[i].totalCount! == "null"
+            ? "0"
+            : listDigToRoad.value[i].totalCount!;
         if (i < 5) {
           listDataDiggingUp.add(listDigToRoad.value[i]);
           _sumDiggingUp =
@@ -812,10 +914,10 @@ class WorkingController extends GetxController {
       double _sumTableFillLandStatus = 0.0;
       for (int i = 0; i < listReEstablish.value.length; i++) {
         listReEstablish.value[i].totalCount =
-            listReEstablish.value[i].totalCount! == "NaN" ||
-                    listReEstablish.value[i].totalCount! == "null"
-                ? "0"
-                : listReEstablish.value[i].totalCount!;
+        listReEstablish.value[i].totalCount! == "NaN" ||
+            listReEstablish.value[i].totalCount! == "null"
+            ? "0"
+            : listReEstablish.value[i].totalCount!;
         if (i < 7) {
           listDataSpreadSandTopipe.add(listReEstablish.value[i]);
           _sumpreadSandTopipe = _sumpreadSandTopipe +
@@ -1057,10 +1159,10 @@ class WorkingController extends GetxController {
       for (int i = 0; i < listReEstablish.value.length; i++) {
         if (i != 7) {
           listReEstablish.value[i].totalCount =
-              listReEstablish.value[i].totalCount! == "NaN" ||
-                      listReEstablish.value[i].totalCount! == "null"
-                  ? "0"
-                  : listReEstablish.value[i].totalCount!;
+          listReEstablish.value[i].totalCount! == "NaN" ||
+              listReEstablish.value[i].totalCount! == "null"
+              ? "0"
+              : listReEstablish.value[i].totalCount!;
           if (i < 7) {
             listDataSpreadSandTopipe.add(listReEstablish.value[i]);
             _sumpreadSandTopipe = _sumpreadSandTopipe +
@@ -1098,10 +1200,10 @@ class WorkingController extends GetxController {
     double _sumDig = 0.0;
     for (int i = 0; i < listDigToRoad.value.length; i++) {
       listDigToRoad.value[i].totalCount =
-          listDigToRoad.value[i].totalCount! == "NaN" ||
-                  listDigToRoad.value[i].totalCount! == "null"
-              ? "0"
-              : listDigToRoad.value[i].totalCount!;
+      listDigToRoad.value[i].totalCount! == "NaN" ||
+          listDigToRoad.value[i].totalCount! == "null"
+          ? "0"
+          : listDigToRoad.value[i].totalCount!;
       if (i < 5) {
         listDataDiggingUp.add(listDigToRoad.value[i]);
         _sumDiggingUp =
@@ -1233,5 +1335,18 @@ class WorkingController extends GetxController {
       listContract.value = listContractSearch;
     }
   }
+}
+class PhaseFile {
+  final File file;
+  final String phase;
+  PhaseFile({required this.file, required this.phase});
+}
+class PhotoItem {
+  final XFile? newFile;
+  final String? oldUrl;
+  final String? oldUuid;
 
+  PhotoItem({this.newFile, this.oldUrl, this.oldUuid});
+
+  bool get isNew => newFile != null;
 }

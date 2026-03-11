@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:dichvucapnuoc/models/getmaxbookcode_model.dart';
 import 'package:dichvucapnuoc/models/response_model.dart';
 import 'package:dichvucapnuoc/models/survey_model.dart';
+import 'package:dichvucapnuoc/models/dma_model.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -170,5 +171,36 @@ class SurveyService{
       print(error);
     }
     return res;
+  }
+
+  static Future<List<DmaModel>> getListDMAByUser(String fullName) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String? accessToken = prefs.getString(Constant.accessToken);
+
+    List<DmaModel> result = [];
+    var headers = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ${accessToken!}',
+      'x-api-key': ApiService.apiRoute.apikey,
+    };
+
+    try {
+      var url = Uri.parse(
+        ApiService.baseUrl + ApiService.apiRoute.getListDMAByUser,
+      ).replace(queryParameters: {'full_name': fullName});
+
+      http.Response response = await http.get(url, headers: headers);
+      if (response.statusCode == 200) {
+        final json = jsonDecode(response.body);
+        if (json['error'] == false) {
+          result = (json['data'] as List)
+              .map((item) => DmaModel.fromJson(item))
+              .toList();
+        }
+      }
+    } catch (error) {
+      print(error);
+    }
+    return result;
   }
 }

@@ -89,7 +89,7 @@ class CardContract extends StatelessWidget {
               ),
               Flexible(
                 child: Text(
-                  '${item?.customerAddress}, ${item?.customerStreet}, ${item?.customerDistrict}',
+                  '${item?.customerAddress}, ${item?.customerStreet}',
                   style: styleTextItemValue(),
                   overflow: TextOverflow.ellipsis,
                 ),
